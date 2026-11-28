@@ -28,92 +28,96 @@ export interface ResolvedContract {
 export async function resolve(address: `0x${string}`): Promise<ResolvedContract> {
   const db = openDb();
 
-  // Check cache
-  const cached = db.prepare("SELECT * FROM contracts WHERE address = ?").get(address) as any;
-  if (cached && cached.cached_at) {
-    const age = Date.now() - new Date(cached.cached_at).getTime();
-    if (age < 15 * 60 * 1000) {
-      return {
-        address,
-        proxy: cached.proxy === 1,
-        implementation: cached.implementation as `0x${string}` | null,
-        admin: cached.admin as `0x${string}` | null,
-        language: cached.language,
-        sources: cached.sources_path ? JSON.parse(cached.sources_path) : {},
-        abi: cached.abi ? JSON.parse(cached.abi) : [],
-      };
-    }
-  }
-
-  const result: ResolvedContract = {
-    address,
-    proxy: false,
-    implementation: null,
-    admin: null,
-    language: "",
-    sources: {},
-    abi: [],
-  };
-
-  if (process.env.MOCK_MODE === "1") {
-    return mockResolve(address, db);
-  }
-
-  // Fetch from Etherscan API v2
-  const apiKey = process.env.ETHERSCAN_API_KEY ?? "";
-  const chainId = parseInt(process.env.CHAIN_ID ?? "1");
-  const apiBase = `https://api.etherscan.io/v2/api?chainid=${chainId}`;
-  const apiUrl = `${apiBase}&module=contract&action=getsourcecode&address=${address}&apikey=${apiKey}`;
-
   try {
-    const res = await fetch(apiUrl);
-    const data = await res.json();
-
-    if (data.result && Array.isArray(data.result) && data.result.length > 0) {
-      const item = data.result[0];
-      if (item.SourceCode && item.SourceCode !== "") {
-        const sourceCode = item.SourceCode;
-        result.language = item.CompilerVersion ?? "Solidity";
-        result.sources = { [`${address}.sol`]: sourceCode };
-
-        // Save sources to disk
-        const contractsDir = path.resolve(process.cwd(), process.env.CONTRACTS_DIR ?? "contracts");
-        fs.mkdirSync(path.join(contractsDir, address), { recursive: true });
-        fs.writeFileSync(path.join(contractsDir, address, `${address}.sol`), sourceCode);
+    // Check cache
+    const cached = db.prepare("SELECT * FROM contracts WHERE address = ?").get(address) as any;
+    if (cached && cached.cached_at) {
+      const age = Date.now() - new Date(cached.cached_at).getTime();
+      if (age < 15 * 60 * 1000) {
+        return {
+          address,
+          proxy: cached.proxy === 1,
+          implementation: cached.implementation as `0x${string}` | null,
+          admin: cached.admin as `0x${string}` | null,
+          language: cached.language,
+          sources: cached.sources_path ? JSON.parse(cached.sources_path) : {},
+          abi: cached.abi ? JSON.parse(cached.abi) : [],
+        };
       }
-      if (item.ABI && item.ABI !== "null") {
-        try {
-          result.abi = JSON.parse(item.ABI);
-        } catch {
-          result.abi = [];
+    }
+
+    const result: ResolvedContract = {
+      address,
+      proxy: false,
+      implementation: null,
+      admin: null,
+      language: "",
+      sources: {},
+      abi: [],
+    };
+
+    if (process.env.MOCK_MODE === "1") {
+      return mockResolve(address, db);
+    }
+
+    // Fetch from Etherscan API v2
+    const apiKey = process.env.ETHERSCAN_API_KEY ?? "";
+    const chainId = parseInt(process.env.CHAIN_ID ?? "1");
+    const apiBase = `https://api.etherscan.io/v2/api?chainid=${chainId}`;
+    const apiUrl = `${apiBase}&module=contract&action=getsourcecode&address=${address}&apikey=${apiKey}`;
+
+    try {
+      const res = await fetch(apiUrl);
+      const data = await res.json();
+
+      if (data.result && Array.isArray(data.result) && data.result.length > 0) {
+        const item = data.result[0];
+        if (item.SourceCode && item.SourceCode !== "") {
+          const sourceCode = item.SourceCode;
+          result.language = item.CompilerVersion ?? "Solidity";
+          result.sources = { [`${address}.sol`]: sourceCode };
+
+          // Save sources to disk
+          const contractsDir = path.resolve(process.cwd(), process.env.CONTRACTS_DIR ?? "contracts");
+          fs.mkdirSync(path.join(contractsDir, address), { recursive: true });
+          fs.writeFileSync(path.join(contractsDir, address, `${address}.sol`), sourceCode);
+        }
+        if (item.ABI && item.ABI !== "null") {
+          try {
+            result.abi = JSON.parse(item.ABI);
+          } catch {
+            result.abi = [];
+          }
         }
       }
+    } catch {
+      // Return partial result
     }
-  } catch {
-    // Return partial result
+
+    // Detect proxy pattern via EIP-1967 storage slots
+    const proxyInfo = await detectProxyInfo(address, apiKey, chainId);
+    result.proxy = proxyInfo.proxy;
+    result.implementation = proxyInfo.implementation;
+    result.admin = proxyInfo.admin;
+
+    // Cache result
+    db.prepare(`
+      INSERT OR REPLACE INTO contracts (address, proxy, implementation, admin, language, sources_path, abi)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      address,
+      result.proxy ? 1 : 0,
+      result.implementation,
+      result.admin,
+      result.language,
+      JSON.stringify(result.sources),
+      JSON.stringify(result.abi)
+    );
+
+    return result;
+  } finally {
+    db.close();
   }
-
-  // Detect proxy pattern via EIP-1967 storage slots
-  const proxyInfo = await detectProxyInfo(address, apiKey, chainId);
-  result.proxy = proxyInfo.proxy;
-  result.implementation = proxyInfo.implementation;
-  result.admin = proxyInfo.admin;
-
-  // Cache result
-  db.prepare(`
-    INSERT OR REPLACE INTO contracts (address, proxy, implementation, admin, language, sources_path, abi)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    address,
-    result.proxy ? 1 : 0,
-    result.implementation,
-    result.admin,
-    result.language,
-    JSON.stringify(result.sources),
-    JSON.stringify(result.abi)
-  );
-
-  return result;
 }
 
 async function detectProxyInfo(

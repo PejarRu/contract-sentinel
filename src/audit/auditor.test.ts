@@ -22,7 +22,7 @@ test("detects delegatecall", async () => {
   const input = makeInput({ "Test.sol": "contract A { function x() { target.delegatecall(data); } }" });
   const findings = await auditor.run(input);
   assert.ok(findings.some((f) => f.title === "delegatecall detected"));
-  assert.strictEqual(findings.find((f) => f.title === "delegatecall detected")?.severity, "high");
+  assert.strictEqual(findings.find((f) => f.title === "delegatecall detected")?.severity, "low");
 });
 
 test("detects tx.origin", async () => {
@@ -37,7 +37,7 @@ test("detects selfdestruct", async () => {
   const input = makeInput({ "Test.sol": "selfdestruct(payable(owner));" });
   const findings = await auditor.run(input);
   assert.ok(findings.some((f) => f.title === "selfdestruct/suicide detected"));
-  assert.strictEqual(findings.find((f) => f.title === "selfdestruct/suicide detected")?.severity, "critical");
+  assert.strictEqual(findings.find((f) => f.title === "selfdestruct/suicide detected")?.severity, "low");
 });
 
 test("detects reentrancy without guard", async () => {
@@ -182,4 +182,12 @@ test("duplicate delegatecall lines deduped to one finding", async () => {
   });
   const findings = await auditor.run(input);
   assert.strictEqual(findings.filter((f) => f.title === "delegatecall detected").length, 1);
+});
+
+// Reporting policy must not present a keyword match as confirmed severity.
+test("static observations remain explicitly unverified", async () => {
+  const auditor = new RealAuditor();
+  const result = await auditor.run(makeInput({ "Fixture.sol": "selfdestruct(payable(owner));" }));
+  assert.ok(result.length > 0);
+  assert.ok(result.every((finding) => finding.severity === "low" && finding.detail.startsWith("UNVERIFIED STATIC SIGNAL")));
 });

@@ -101,7 +101,13 @@ export class RealAuditor implements Auditor {
     findings.push(...this.checkMintBurn(src, input.code.abi));
     findings.push(...this.checkProxyInitializer(src, input.implementation));
 
-    return dedupeByTitle(findings);
+    // Textual heuristics are observations, not validated severity assessments.
+    // Keep the original titles for historical compatibility.
+    return dedupeByTitle(findings).map((f) => ({
+      ...f,
+      severity: "low" as const,
+      detail: "UNVERIFIED STATIC SIGNAL — independent review required. " + f.detail,
+    }));
   }
 
   private checkDelegatecall(src: string): Finding[] {
@@ -179,7 +185,7 @@ export class RealAuditor implements Auditor {
         {
           severity: "critical",
           title: "selfdestruct/suicide detected",
-          detail: "selfdestruct permanently destroys the contract and sends remaining ether; ensure this is intentional and access-controlled",
+          detail: "SELFDESTRUCT semantics depend on network and fork; occurrence is not a validated security vulnerability.",
           snippet: line.trim(),
         },
       ];

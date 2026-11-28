@@ -48,6 +48,8 @@ export class Orchestrator {
         const linked = await link(candidate.address);
         if (linked?.linkedAddress) {
           const resolved = await resolve(linked.linkedAddress);
+          // A partial or empty API response is not a resolved source.
+          if (!Object.values(resolved.sources).some((source) => source.trim().length > 0)) continue;
           contractsResolved++;
 
           const input: AuditInput = {
