@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "scope": "source storage quality; not vulnerability detection",
+  "cases": [
+    {
+      "id": "q01",
+      "family": "absence",
+      "variant": "null",
+      "input": null,
+      "expected": "missing",
+      "rationale": "NULL is not evidence of safety.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q02",
+      "family": "absence",
+      "variant": "blank",
+      "input": "",
+      "expected": "missing",
+      "rationale": "Empty field is absent.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q03",
+      "family": "absence",
+      "variant": "whitespace",
+      "input": "   ",
+      "expected": "missing",
+      "rationale": "Whitespace is absent.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q04",
+      "family": "empty_map",
+      "variant": "empty",
+      "input": "{}",
+      "expected": "empty",
+      "rationale": "Valid container, no source.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q05",
+      "family": "empty_map",
+      "variant": "blank_value",
+      "input": "{\"A.sol\":\"\"}",
+      "expected": "empty",
+      "rationale": "No nonempty file.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q06",
+      "family": "empty_map",
+      "variant": "multiple_blank",
+      "input": "{\"A.sol\":\" \",\"B.sol\":\"\\n\"}",
+      "expected": "empty",
+      "rationale": "Multiple blank files remain empty.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q07",
+      "family": "invalid_json",
+      "variant": "truncated",
+      "input": "{\"A.sol\":",
+      "expected": "invalid_json",
+      "rationale": "Malformed storage is not absence.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q08",
+      "family": "invalid_json",
+      "variant": "plain_text",
+      "input": "not json",
+      "expected": "invalid_json",
+      "rationale": "Plain text is not the expected storage format.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q09",
+      "family": "invalid_json",
+      "variant": "broken_escape",
+      "input": "{\"A.sol\":\"\\q\"}",
+      "expected": "invalid_json",
+      "rationale": "Malformed escape.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q10",
+      "family": "invalid_shape",
+      "variant": "array",
+      "input": "[]",
+      "expected": "invalid_shape",
+      "rationale": "Wrong top-level type.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q11",
+      "family": "invalid_shape",
+      "variant": "number",
+      "input": "42",
+      "expected": "invalid_shape",
+      "rationale": "Wrong top-level type.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q12",
+      "family": "invalid_shape",
+      "variant": "null_literal",
+      "input": "null",
+      "expected": "invalid_shape",
+      "rationale": "JSON null is not a source map.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q13",
+      "family": "invalid_shape",
+      "variant": "object_value",
+      "input": "{\"A.sol\":{\"content\":\"x\"}}",
+      "expected": "invalid_shape",
+      "rationale": "Nested object is not the normalized format.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q14",
+      "family": "invalid_shape",
+      "variant": "mixed_types",
+      "input": "{\"A.sol\":\"contract Example {}\",\"B.sol\":null}",
+      "expected": "invalid_shape",
+      "rationale": "Invalid mixed map must not be called verified.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q15",
+      "family": "present",
+      "variant": "minimal",
+      "input": "{\"A.sol\":\"contract Example {}\"}",
+      "expected": "present_unvalidated",
+      "rationale": "Nonempty text is not a security verdict.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q16",
+      "family": "present",
+      "variant": "multiple",
+      "input": "{\"A.sol\":\"contract A {}\",\"B.sol\":\"contract B {}\"}",
+      "expected": "present_unvalidated",
+      "rationale": "Multiple files are present.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q17",
+      "family": "present",
+      "variant": "one_empty",
+      "input": "{\"A.sol\":\"\",\"B.sol\":\"contract B {}\"}",
+      "expected": "present_unvalidated",
+      "rationale": "One file is present.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q18",
+      "family": "present",
+      "variant": "comment_only",
+      "input": "{\"A.sol\":\"// example\"}",
+      "expected": "present_unvalidated",
+      "rationale": "Presence is not proof of compilability.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q19",
+      "family": "present",
+      "variant": "uncompilable",
+      "input": "{\"A.sol\":\"not Solidity\"}",
+      "expected": "present_unvalidated",
+      "rationale": "Presence is not proof of valid Solidity.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    },
+    {
+      "id": "q20",
+      "family": "present",
+      "variant": "unicode",
+      "input": "{\"A.sol\":\"// ejemplo á\"}",
+      "expected": "present_unvalidated",
+      "rationale": "Unicode is valid text.",
+      "provenance": "synthetic",
+      "scope": "data_quality"
+    }
+  ]
+}

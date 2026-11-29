@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "K001",
+      "category": "data_quality",
+      "statement": "An empty stored source is not a completed security audit.",
+      "state": "validated_for_reporting",
+      "evidence": "synthetic q01-q06",
+      "scope": "general"
+    },
+    {
+      "id": "K002",
+      "category": "data_quality",
+      "statement": "Malformed JSON and wrong storage shape are different from an empty source.",
+      "state": "validated_for_reporting",
+      "evidence": "synthetic q07-q14",
+      "scope": "general"
+    },
+    {
+      "id": "K003",
+      "category": "data_quality",
+      "statement": "Nonempty source text alone does not establish compilability, provenance or safety.",
+      "state": "validated_for_reporting",
+      "evidence": "synthetic q15-q20",
+      "scope": "general"
+    },
+    {
+      "id": "K004",
+      "category": "qa",
+      "statement": "A heuristic observation and an independently validated verdict are distinct records.",
+      "state": "reporting_policy",
+      "evidence": "existing reporting policy",
+      "scope": "general"
+    },
+    {
+      "id": "K005",
+      "category": "benchmark",
+      "statement": "Passing unit tests on development fixtures does not establish security model precision.",
+      "state": "evaluation_policy",
+      "evidence": "dataset methodology",
+      "scope": "general"
+    }
+  ]
+}

@@ -296,3 +296,14 @@ APP_DIR=./app docker compose --env-file secrets/sentinel.env up -d sentinel --bu
 - Run `tools/sync_inventory.py` on Oracle with the existing private service-account file and baseline directory. Never commit credential files, live database contents or inventory exports. The legacy OAuth sync remains disabled.
 - Static heuristic matches are unvalidated observations, not demonstrated vulnerabilities. Digest counts distinguish historical severity labels and the subject reports unvalidated signals rather than asserting vulnerabilities. No historical verdict or evidence was rewritten.
 - A structural accuracy benchmark is still required on synthetic or explicitly authorized fixtures; passing software unit tests does not establish detector accuracy. No model integration or active security testing in this release.
+
+## Sentinel 2.0 — initial data quality stage
+
+- Confirmed OpenCode in the S10 Linux chroot, not native Termux, at v2.1.3.
+- Added a curated 20-case synthetic data-quality regression corpus, a read-only
+  SQLite aggregate reporter, a machine-owned Sheets dashboard, and general QA
+  knowledge records. Source presence is explicitly unvalidated.
+- The dashboard does not write the historical tabs or QA. The existing
+  incremental inventory publisher remains separate.
+- MCP Events integration is gated on a compatible OpenCode version and safe
+  maintenance window. See benchmarks/README.md for scope, curation and gates.
