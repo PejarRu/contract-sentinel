@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 from archive_inventory import Sheets
 
 TITLE = "Inicio - Sentinel"
@@ -31,7 +32,7 @@ def counts(directory, db_path):
     if set(inventories)!={"Oracle","Hetzner"}:
         raise ValueError("Unexpected archive sources")
     o,h=inventories["Oracle"],inventories["Hetzner"]
-    with sqlite3.connect(Path(db_path).resolve().as_uri()+"?mode=ro",uri=True,timeout=10) as c:
+    with closing(sqlite3.connect(Path(db_path).resolve().as_uri()+"?mode=ro",uri=True,timeout=10)) as c:
         live={(str(chain),addr.lower()) for chain,addr in c.execute("SELECT chainId,address FROM candidates")}
     return {"oracle_archive":len(o),"hetzner_archive":len(h),"overlap":len(o&h),"historic_unique":len(o|h),"oracle_current":len(live),"combined_unique":len(o|h|live),"hetzner_only":len(h-live)}
 

@@ -1,5 +1,6 @@
 import csv,hashlib,json,sqlite3,tempfile,unittest
 from pathlib import Path
+from contextlib import closing
 from sheet_index import counts,rows
 
 class IndexTests(unittest.TestCase):
@@ -14,7 +15,7 @@ class IndexTests(unittest.TestCase):
                 manifest.append({'file':f.name,'title':src+' date','rows':len(items)+1,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()})
             (p/'manifest.json').write_text(json.dumps(manifest))
             db=p/'live.sqlite'
-            with sqlite3.connect(db) as c:
+            with closing(sqlite3.connect(db)) as c, c:
                 c.execute('create table candidates(address,chainId)')
                 c.executemany('insert into candidates values (?,?)',[('a',1),('b',1),('c',1)])
             result=counts(p,db)
