@@ -12,8 +12,9 @@ import net from "node:net";
 import tls from "node:tls";
 
 /** Subject for the 12h digest: verdict counts visible before opening. */
-export function buildDigestSubject(windowH: number, contracts: number, high: number, medium: number): string {
-  const flag = high > 0 ? `HIGH x${high}` : medium > 0 ? `MED x${medium}` : "sin hallazgos";
+export function buildDigestSubject(windowH: number, contracts: number, high: number, medium: number, low = 0, critical = 0, info = 0): string {
+  const signals = high + medium + low + critical + info;
+  const flag = signals ? `${signals} señales no validadas` : "sin señales automáticas";
   return `[contract-sentinel] Digesto ${windowH}h — ${contracts} contratos, ${flag}`;
 }
 

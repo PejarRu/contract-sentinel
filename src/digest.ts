@@ -169,17 +169,19 @@ function sevChip(sev: string): string {
   return `<span style="background:${color};color:#fff;padding:2px 6px;border-radius:3px;font-size:12px">${esc(sev.toUpperCase())}</span>`;
 }
 
-export function digestStats(rows: DigestRow[]): { total: number; withFindings: number; high: number; medium: number; low: number } {
-  let withFindings = 0, high = 0, medium = 0, low = 0;
+export function digestStats(rows: DigestRow[]): { total: number; withFindings: number; critical: number; high: number; medium: number; low: number; info: number } {
+  let withFindings = 0, critical = 0, high = 0, medium = 0, low = 0, info = 0;
   for (const r of rows) {
     if (r.findings.length) withFindings++;
     for (const f of r.findings) {
-      if (f.severity === "high" || f.severity === "critical") high++;
+      if (f.severity === "critical") critical++;
+      else if (f.severity === "high") high++;
       else if (f.severity === "medium") medium++;
       else if (f.severity === "low") low++;
+      else if (f.severity === "info") info++;
     }
   }
-  return { total: rows.length, withFindings, high, medium, low };
+  return { total: rows.length, withFindings, critical, high, medium, low, info };
 }
 
 export function buildDigestHtml(rows: DigestRow[], windowH: number, now = new Date()): string {
@@ -221,16 +223,16 @@ ${r.proxy ? ' <small>(proxy)</small>' : ""}${r.verified ? ' <small>✓ src</smal
 <body style="font-family:sans-serif;color:#222">
 <h2 style="margin-bottom:4px">Contract Sentinel — digesto ${windowH}h</h2>
 <p style="color:#777;margin-top:0">${when} · <b>${st.total}</b> contratos ·
-${st.withFindings ? `<b style="color:#d9534f">${st.withFindings} con hallazgos</b> (${st.high} high, ${st.medium} medium, ${st.low} low)` : "sin hallazgos"} ·
+${st.withFindings ? `<b style="color:#d9534f">${st.withFindings} con hallazgos</b> (${st.critical} critical, ${st.high} high, ${st.medium} medium, ${st.low} low, ${st.info} info)` : "sin hallazgos"} ·
 ${st.total - st.withFindings} sin hallazgos</p>
-${withF.length ? `<h3>Con hallazgos — revisar primero</h3>
+${withF.length ? `<h3>Con hallazgos automáticos no validados</h3>
 <table style="border-collapse:collapse;width:100%">${findingRows}</table>` : ""}
 <h3>Descubiertos sin hallazgos (${without.length})</h3>
 <table style="border-collapse:collapse;width:100%">
 <tr style="background:#f0f0f0;text-align:left"><th style="padding:4px 8px">Token</th><th style="padding:4px 8px">Dirección</th><th style="padding:4px 8px">Src</th><th style="padding:4px 8px">Hora</th></tr>
 ${plainRows}
 </table>
-<p style="color:#999;font-size:12px">El email es solo triage: decide tú qué analizar (sesión del bot o manual).</p>
+<p style="color:#999;font-size:12px">Las señales automáticas no son vulnerabilidades confirmadas. Sin hallazgos no equivale a contrato seguro. Revisión independiente solo en ámbitos autorizados.</p>
 </body></html>`;
 }
 
@@ -240,7 +242,7 @@ export function buildDigestText(rows: DigestRow[], windowH: number, now = new Da
   const without = rows.filter((r) => !r.findings.length);
   const lines: string[] = [];
   lines.push(`contract-sentinel — digesto ${windowH}h (${now.toISOString().slice(0, 16).replace("T", " ")})`);
-  lines.push(`${st.total} contratos · ${st.withFindings} con hallazgos (${st.high} high, ${st.medium} medium, ${st.low} low)`);
+  lines.push(`${st.total} contratos · ${st.withFindings} con hallazgos (${st.critical} critical, ${st.high} high, ${st.medium} medium, ${st.low} low, ${st.info} info)`);
   if (withF.length) {
     lines.push("", "== CON HALLAZGOS ==");
     for (const r of withF) {
@@ -255,6 +257,7 @@ export function buildDigestText(rows: DigestRow[], windowH: number, now = new Da
     const label = r.symbol ? `${r.name ?? "?"} (${r.symbol})` : r.name ?? "?";
     lines.push(`${label} ${r.address} ${r.discoveredAt.slice(11, 16)}${r.verified ? " ✓" : ""}`);
   }
+  lines.push("", "Señales automáticas no validadas. Sin hallazgos no equivale a contrato seguro.");
   return lines.join("\n");
 }
 
@@ -291,7 +294,7 @@ async function main(): Promise<void> {
   const artifact = saveArtifact(html, text, path.resolve(process.cwd(), process.env.REPORTS_DIR ?? "reports"));
 
   const st = digestStats(rows);
-  const subject = buildDigestSubject(windowH, st.total, st.high, st.medium);
+  const subject = buildDigestSubject(windowH, st.total, st.high, st.medium, st.low, st.critical, st.info);
 
   if (dryRun) {
     console.log(`[dry-run] since ${since} · ${st.total} filas · artifact ${artifact}`);

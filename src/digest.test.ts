@@ -89,7 +89,7 @@ test("stats + html/text builders: counts, links, escaping", () => {
     },
   ];
   const st = digestStats(rows as never);
-  assert.deepEqual(st, { total: 2, withFindings: 1, high: 1, medium: 0, low: 0 });
+  assert.deepEqual(st, { total: 2, withFindings: 1, critical: 0, high: 1, medium: 0, low: 0, info: 0 });
 
   const html = buildDigestHtml(rows as never, 12, new Date("2026-09-26T20:00:00Z"));
   assert.ok(html.includes("0xabc0000000000000000000000000000000000001"));
@@ -162,4 +162,10 @@ test("collect dedupes identical findings (SELECT DISTINCT)", () => {
     db.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("digest separates severity counts and does not imply safety", () => {
+  const rows = [{ findings: [{ severity: "critical", title: "historic" }, { severity: "high", title: "historic" }, { severity: "info", title: "fixture" }] }];
+  assert.deepEqual(digestStats(rows as never), { total: 1, withFindings: 1, critical: 1, high: 1, medium: 0, low: 0, info: 1 });
+  assert.match(buildDigestText([], 12), /Sin hallazgos no equivale a contrato seguro/);
 });

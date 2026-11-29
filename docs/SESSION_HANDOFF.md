@@ -287,3 +287,12 @@ docker compose up -d sentinel                          # local
 APP_DIR=./app docker compose --env-file secrets/sentinel.env up -d sentinel --build   # VPS
 /opt/contract-sentinel/heartbeat.sh                     # VPS heartbeat
 ```
+
+## 2026-11-29 — Oracle consolidation and Sheets inventory
+
+- Hetzner execution retired; its original database and compressed archive are preserved on Oracle.
+- The service-account import matched both original CSVs cell-for-cell (17,037 Oracle and 13,105 Hetzner data rows).
+- The incremental inventory publisher uses the immutable Oracle manifest as baseline, appends only new chain/address identities in an independent machine-owned tab, caps each invocation at 2,000 rows, writes blocks of 500, reads them back and shares a lock with the original archive publisher. Existing review tabs are not written or pulled.
+- Run `tools/sync_inventory.py` on Oracle with the existing private service-account file and baseline directory. Never commit credential files, live database contents or inventory exports. The legacy OAuth sync remains disabled.
+- Static heuristic matches are unvalidated observations, not demonstrated vulnerabilities. Digest counts distinguish historical severity labels and the subject reports unvalidated signals rather than asserting vulnerabilities. No historical verdict or evidence was rewritten.
+- A structural accuracy benchmark is still required on synthetic or explicitly authorized fixtures; passing software unit tests does not establish detector accuracy. No model integration or active security testing in this release.

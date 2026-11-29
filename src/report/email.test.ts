@@ -41,9 +41,9 @@ test("email is disabled unless EMAIL_ENABLED=true", async () => {
 });
 
 test("digest subject shows verdict counts", () => {
-  assert.equal(buildDigestSubject(12, 140, 3, 2), "[contract-sentinel] Digesto 12h — 140 contratos, HIGH x3");
-  assert.equal(buildDigestSubject(12, 5, 0, 2), "[contract-sentinel] Digesto 12h — 5 contratos, MED x2");
-  assert.equal(buildDigestSubject(12, 0, 0, 0), "[contract-sentinel] Digesto 12h — 0 contratos, sin hallazgos");
+  assert.equal(buildDigestSubject(12, 140, 3, 2), "[contract-sentinel] Digesto 12h — 140 contratos, 5 señales no validadas");
+  assert.equal(buildDigestSubject(12, 5, 0, 2), "[contract-sentinel] Digesto 12h — 5 contratos, 2 señales no validadas");
+  assert.equal(buildDigestSubject(12, 0, 0, 0), "[contract-sentinel] Digesto 12h — 0 contratos, sin señales automáticas");
 });
 
 test("SMTP_URL parsing (credentials URL-encoded)", () => {
