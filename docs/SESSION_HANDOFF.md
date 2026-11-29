@@ -307,3 +307,16 @@ APP_DIR=./app docker compose --env-file secrets/sentinel.env up -d sentinel --bu
   incremental inventory publisher remains separate.
 - MCP Events integration is gated on a compatible OpenCode version and safe
   maintenance window. See benchmarks/README.md for scope, curation and gates.
+
+## 2026-11-29 — OpenCode compatibility and historical QA summary
+
+- S10 chroot OpenCode upgraded from 2.1.3 to 2.4.2 after isolated migration.
+  The original database backup and binary remain on S10. Session and message
+  identifier checksums and counts matched before/after.
+- Historical QA summary reads the existing Revisiones labels, publishes
+  aggregate counts in a separate machine-owned tab and never imports the
+  labels as independent ground truth. Unknown labels remain unknown.
+- MCP Events watch creation is a local-session operation; the experimental
+  HTTP create endpoint does not authorize MCP event watches. No event watch
+  or model automation has been enabled. Operational notifications and
+  synthetic regression results are the scope of any transport smoke test.
