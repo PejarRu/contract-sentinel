@@ -320,3 +320,16 @@ APP_DIR=./app docker compose --env-file secrets/sentinel.env up -d sentinel --bu
   HTTP create endpoint does not authorize MCP event watches. No event watch
   or model automation has been enabled. Operational notifications and
   synthetic regression results are the scope of any transport smoke test.
+
+## Follow-up maintenance
+
+- Added 15 separate synthetic storage-quality regression cases. The runner
+  checks for duplicate inputs within/across the two corpora, reports SHA-256
+  and confusion matrices separately, and does not access live contracts.
+- Added read-only storage inventory and exact-content duplicate measurement
+  for archived/release files of at least 1 MiB. Live databases are excluded
+  from content deduplication. No deletion or compression occurs.
+- Observed successful scheduled inventory sync and quality dashboard runs.
+- OpenCode 2.4.2 still runs in S10 chroot. No production MCP event subscription
+  or automated model call enabled. Model/security evaluation remains gated on
+  synthetic or explicitly authorized scope and independent labels.

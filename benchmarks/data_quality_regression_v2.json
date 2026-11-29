@@ -1,0 +1,126 @@
+{
+  "version": 2,
+  "scope": "source storage regression; not an independent security holdout",
+  "cases": [
+    {
+      "id": "h02",
+      "family": "absence",
+      "input": "\t\r\n",
+      "expected": "missing",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h03",
+      "family": "empty",
+      "input": " { } ",
+      "expected": "empty",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h04",
+      "family": "empty",
+      "input": "{\"lib/A.sol\":\"\\t\\r\\n\"}",
+      "expected": "empty",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h05",
+      "family": "json",
+      "input": "{\"A.sol\": \"x\",}",
+      "expected": "invalid_json",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h06",
+      "family": "json",
+      "input": "{\"A.sol\": \"unterminated}",
+      "expected": "invalid_json",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h07",
+      "family": "shape",
+      "input": "\"source\"",
+      "expected": "invalid_shape",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h08",
+      "family": "shape",
+      "input": "{\"A.sol\":true}",
+      "expected": "invalid_shape",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h09",
+      "family": "shape",
+      "input": "{\"A.sol\":3}",
+      "expected": "invalid_shape",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h10",
+      "family": "shape",
+      "input": "{\"A.sol\":[]}",
+      "expected": "invalid_shape",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h11",
+      "family": "present",
+      "input": "{\"contracts/Example.sol\":\"pragma solidity ^0.8.20; contract Example {}\"}",
+      "expected": "present_unvalidated",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h12",
+      "family": "present",
+      "input": "{\"a.sol\":\"\\n// comment\\n\",\"b.sol\":\"\"}",
+      "expected": "present_unvalidated",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h13",
+      "family": "present",
+      "input": "{\"a.sol\":\"\\u4f60\\u597d\"}",
+      "expected": "present_unvalidated",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h14",
+      "family": "present",
+      "input": "{\"A.sol\":\"   \",\"B.sol\":\"x\",\"C.sol\":\"\\n\"}",
+      "expected": "present_unvalidated",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h15",
+      "family": "json",
+      "input": "true false",
+      "expected": "invalid_json",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    },
+    {
+      "id": "h16",
+      "family": "shape",
+      "input": "false",
+      "expected": "invalid_shape",
+      "scope": "data_quality",
+      "provenance": "synthetic"
+    }
+  ]
+}

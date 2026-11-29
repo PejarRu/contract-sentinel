@@ -42,3 +42,12 @@ and benchmark run IDs/status only; no target addresses, code, findings, secrets
 or instructions. Start with an inert smoke test. The MCP transport and
 subscriber are not implemented in this release; this is an explicit gate, not
 a claim that Events are running.
+
+## Separate regression corpus (v2)
+
+The second corpus contains 15 additional synthetic source-storage cases, curated
+separately from v1, with unique raw inputs and expected labels. Run
+`python3 tools/benchmark_regression.py` for per-corpus hashes, counts and confusion
+matrices. These are regression cases; because the same maintenance process
+curated and scored them, they are not an independently labeled security holdout.
+No public contract target or historical verdict is used as benchmark truth.
