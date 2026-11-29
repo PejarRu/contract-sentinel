@@ -346,3 +346,18 @@ APP_DIR=./app docker compose --env-file secrets/sentinel.env up -d sentinel --bu
 - MCP Events subscription, model evaluation and independent security
   benchmark remain unimplemented; any security automation requires a
   documented authorized scope. No live-target prioritization added.
+
+## Isolated OpenCode QA and knowledge catalog
+
+- OpenCode 2.4.2 in the S10 chroot can create a standalone QA session and retrieve
+  the same ID across CLI invocations and a separate, loopback-only server.
+  The isolated home has no copied credentials; tools and automations are
+  disabled. The native server event stream returned HTTP 200 and an SSE
+  event envelope. This is not a subscription to MCP Events.
+- Knowledge v2 preserves the five v1 records and adds three general QA and
+  maintenance lessons. The validator checks stable IDs, evidence references,
+  supported scopes and immutable prior entries. No untrusted external
+  material is loaded as instructions.
+- No production event-to-model integration or automated security review is
+  enabled. No model call, credential transfer or production configuration
+  change was performed. Security accuracy has not been measured.
