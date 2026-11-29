@@ -25,3 +25,15 @@ class IndexTests(unittest.TestCase):
             self.assertEqual(len(rows(result,'now')),16)
             (p/'Oracle.csv').write_text('corrupt')
             with self.assertRaises(ValueError):counts(p,db)
+
+    def test_refresh_does_not_restyle_existing_sheets(self):
+        from sheet_index import publish,TITLE
+        from test_sync_inventory import FakeSheets
+        fake=FakeSheets()
+        data=rows({k:0 for k in ('oracle_archive','hetzner_archive','overlap','historic_unique','oracle_current','combined_unique','hetzner_only')},'before')
+        fake.tabs[TITLE]={'sheetId':1,'gridProperties':{'rowCount':len(data),'columnCount':5},'data':data}
+        updated=[r[:] for r in data]
+        updated[1][2]='4'
+        publish(fake,updated)
+        self.assertEqual(fake.tabs[TITLE]['data'],updated)
+        self.assertEqual(fake.tabs['QA']['data'],[['keep']*5])

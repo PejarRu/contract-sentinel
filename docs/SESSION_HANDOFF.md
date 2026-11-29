@@ -333,3 +333,16 @@ APP_DIR=./app docker compose --env-file secrets/sentinel.env up -d sentinel --bu
 - OpenCode 2.4.2 still runs in S10 chroot. No production MCP event subscription
   or automated model call enabled. Model/security evaluation remains gated on
   synthetic or explicitly authorized scope and independent labels.
+
+## Backup verification and presentation maintenance
+
+- Added a daily, read-only backup health check for the Oracle SQLite backup
+  and Hetzner archive/bundle/checksum entries. SQLite quick_check applies
+  to the archived Oracle backup only. Atomic state records and journal
+  transitions suppress repeated identical alerts. No contract contents
+  are emitted and no model or external notification is invoked.
+- Hourly index refreshes no longer reset existing dashboard header/column
+  formatting. Historical sheet values and review labels remain untouched.
+- MCP Events subscription, model evaluation and independent security
+  benchmark remain unimplemented; any security automation requires a
+  documented authorized scope. No live-target prioritization added.

@@ -62,7 +62,8 @@ def rows(c, stamp):
 def publish(client, expected):
     allprops=[s["properties"] for s in client.metadata()["sheets"]]
     sheet=next((p for p in allprops if p["title"]==TITLE),None)
-    if sheet is None:
+    created = sheet is None
+    if created:
         client.call(":batchUpdate","POST",{"requests":[{"addSheet":{"properties":{"title":TITLE,"gridProperties":{"rowCount":len(expected),"columnCount":5,"frozenRowCount":1}}}}]})
         allprops=[s["properties"] for s in client.metadata()["sheets"]]
         sheet=next(p for p in allprops if p["title"]==TITLE)
@@ -76,9 +77,12 @@ def publish(client, expected):
     client.call(path+"?valueInputOption=RAW","PUT",{"values":expected})
     if client.call(path+"?valueRenderOption=UNFORMATTED_VALUE").get("values",[])!=expected:
         raise ValueError("Index read-back mismatch")
+    # Existing presentation belongs to the human; do not reset formatting hourly.
+    if not created:
+        return
     requests=[]
     for p in allprops:
-        if p["title"] not in (TITLE,"Dashboard v2 - Sentinel","QA v2 - Resumen historico"):
+        if p["title"] != TITLE:
             continue
         sid=p["sheetId"]
         requests.append({"repeatCell":{"range":{"sheetId":sid,"startRowIndex":0,"endRowIndex":1,"startColumnIndex":0,"endColumnIndex":5},"cell":{"userEnteredFormat":{"backgroundColor":{"red":0.09,"green":0.18,"blue":0.29},"textFormat":{"bold":True,"foregroundColor":{"red":1,"green":1,"blue":1}}}},"fields":"userEnteredFormat(backgroundColor,textFormat)"}})
